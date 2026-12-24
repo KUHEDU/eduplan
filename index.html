@@ -1,0 +1,281 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>2027 연간교육계획 입력</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans-kr@5/index.min.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans-kr@5/600.min.css">
+<style>
+:root{--ink:#1C2E3F;--ink2:#5D6B78;--ink3:#7F8A95;--hair:#E3E7EA;--field:#B7C0C7;--wash:#F3F5F1;--done:#99BB57;--plan:#E2ECD2;--now:#2B7FB2;--seal:#C93A28;--doc:#006600;--lab:#9DC3E6}
+*{box-sizing:border-box}body{margin:0;font:400 15px/1.55 'IBM Plex Sans KR',system-ui,'Malgun Gothic',sans-serif;color:var(--ink);background:#fff;word-break:keep-all;overflow-wrap:anywhere}
+button,input,textarea,select{font:inherit;color:inherit}:focus-visible{outline:2px solid var(--now);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px 120px}
+.top{display:flex;align-items:center;gap:24px;padding:20px 0}.brand{font-weight:600}.brand span{display:block;font-weight:400;font-size:12.5px;color:var(--ink2)}.who{margin-left:auto;display:flex;gap:16px;align-items:center;font-size:13.5px;color:var(--ink2)}
+.bad{color:var(--seal)}.lk{all:unset;cursor:pointer;text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--field)}.lk:focus-visible{outline:2px solid var(--now)}
+h1{font-size:34px;line-height:1.25;font-weight:600;letter-spacing:-.02em;margin:44px 0 10px}.sub{font-size:16.5px;color:var(--ink2);margin:0;max-width:40em}
+.tabs{display:flex;flex-wrap:wrap;gap:4px 22px;margin:34px 0 0;border-bottom:1.5px solid var(--ink)}.tabs button{all:unset;cursor:pointer;padding:8px 0;color:var(--ink2);border-bottom:3px solid transparent;margin-bottom:-1.5px}.tabs button[aria-pressed=true]{color:var(--ink);font-weight:600;border-color:var(--ink)}.tabs button:focus-visible{outline:2px solid var(--now)}.tabs small{color:var(--ink3);font-size:12.5px;margin-left:4px}
+.g{margin:36px 0 2px;font-weight:600;font-size:16px}.mh,.r{display:grid;grid-template-columns:18px minmax(0,1fr) 252px 118px 96px;column-gap:16px;align-items:center}
+.mh{font-size:12px;color:var(--ink3);padding:6px 0;border-bottom:1px solid var(--hair)}.ms{display:grid;grid-template-columns:repeat(12,1fr);gap:2px;text-align:center}
+.r{all:unset;box-sizing:border-box;display:grid;grid-template-columns:18px minmax(0,1fr) 252px 118px 96px;column-gap:16px;align-items:center;width:100%;cursor:pointer;padding:11px 0;border-bottom:1px solid var(--hair)}.r:hover .nm{text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--field)}.r:focus-visible{outline:2px solid var(--now)}
+.mk{width:12px;height:12px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--field)}.mk.ok{background:var(--done);box-shadow:none}.mk.no{box-shadow:none;height:2px;background:var(--field);border-radius:0}
+.nm small{display:block;color:var(--ink2);font-size:13px}.r.off .nm{color:var(--ink3);text-decoration:line-through}.ms i{height:18px;border-radius:3px;font:600 11px/18px 'IBM Plex Sans KR';font-style:normal;color:#3F5A17}.ms i.on{background:var(--plan)}.rt{text-align:right;font-variant-numeric:tabular-nums;font-size:14px}
+.ed{display:grid;grid-template-columns:minmax(0,1fr) 440px;gap:44px;padding:26px 0 40px;border-bottom:1.5px solid var(--ink)}
+.memo{background:var(--wash);padding:12px 16px;border-radius:6px;margin:0 0 24px;font-size:14px}.memo b{font-weight:600}
+.f{margin:0 0 24px}.f>label,.f>.l{display:block;font-weight:600;margin:0 0 6px}.ly{font-size:13px;color:var(--ink2);margin:5px 0 0}.f input,.f textarea,.f select{width:100%;border:1px solid var(--field);border-radius:6px;padding:9px 11px;background:#fff}.f textarea{resize:vertical;line-height:1.55}
+.f .e{font-size:13.5px;color:var(--seal);margin:6px 0 0}.f .w{font-size:13.5px;color:var(--ink2);margin:6px 0 0}
+.seg{display:inline-flex;flex-wrap:wrap;gap:6px}.seg button{border:1px solid var(--field);background:#fff;border-radius:6px;padding:7px 13px;cursor:pointer}.seg button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.cells{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:10px}.cells.q{grid-template-columns:repeat(4,1fr)}.cells label{font-size:12.5px;color:var(--ink2);font-weight:400}.cells input{padding:8px 6px;text-align:center;font-size:14px;color:var(--ink)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}.u{position:relative}.u input{padding-right:48px;text-align:right}.u span{position:absolute;right:12px;top:10px;color:var(--ink2)}
+.sum{font-size:16px;margin:-8px 0 24px}.sum b{font-weight:600}
+.sp{display:grid;grid-template-columns:minmax(0,1fr) 72px 80px 100px;gap:8px;align-items:center;margin:6px 0;font-size:14px}.sp input{text-align:right;padding:7px 8px}.sp.h{font-size:12.5px;color:var(--ink2)}.sp.h span{text-align:right}
+details{margin:0 0 24px}summary{cursor:pointer;color:var(--ink2)}details[open] summary{margin-bottom:14px}
+.act{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}.btn{border:0;cursor:pointer;background:var(--ink);color:#fff;font-weight:600;padding:12px 20px;border-radius:7px}.btn:hover{background:#263C51}
+.pv{position:sticky;top:20px;align-self:start}.pv p{margin:0 0 10px;font-size:13px;color:var(--ink2)}
+.card{border:1px solid var(--hair);padding:20px 16px;font-size:11.5px;line-height:1.5}.ch{display:grid;grid-template-columns:1fr 156px 148px;gap:8px}.cn{color:var(--doc);font-weight:600;font-size:14.5px;line-height:1.35;white-space:pre-line;margin-top:3px}
+.ct{display:grid;grid-template-columns:62px 1fr;border-top:1.5px solid #5b7fb0;border-bottom:1.5px solid #5b7fb0}.ct>*{min-height:27px;padding:3px 4px;display:grid;place-items:center;text-align:center;border-bottom:1px solid #d4d9dd;white-space:pre-line}.ct b{background:var(--lab);font-weight:400;color:#12324f;white-space:nowrap;font-size:11px}.ct .h{grid-column:1/3;color:#5b7fb0}
+.cb{display:grid;grid-template-columns:58px 1fr;margin-top:14px;border-top:2px solid var(--doc);border-bottom:2px solid var(--doc)}.cb>*{padding:7px 6px;border-bottom:1px solid #b5b5b5;white-space:pre-line}.cb b{color:var(--doc);font-weight:600;text-align:center;align-self:stretch;display:grid;place-items:center}
+.login{max-width:380px;margin:12vh auto 0}.login h1{margin-top:0}.login .f{margin-top:22px}
+.tot{margin:26px 0 0;font-size:15px}.tot b{font-weight:600}
+@media(max-width:1020px){.ed{grid-template-columns:minmax(0,1fr)}.pv{position:static}.mh{display:none}.r{grid-template-columns:18px minmax(0,1fr) auto}.r .ms,.r .bd{display:none}}
+@media(max-width:560px){.wrap{padding:0 16px 80px}h1{font-size:27px}.cells{grid-template-columns:repeat(3,1fr)}.cells.q{grid-template-columns:1fr 1fr}.sp{grid-template-columns:1fr 1fr 1fr}.sp>:first-child{grid-column:1/4}.sp.h{display:none}.ch{grid-template-columns:1fr 1fr}.ch>:first-child{grid-column:1/3}.top{gap:12px}.who{gap:10px;flex-wrap:wrap;justify-content:flex-end}}
+</style></head><body><div class="wrap" id="app"></div>
+<script>// derive.js — 과정 1건의 입력값에서 카드 칸·일정표 줄·실적 앱 계획을 만드는 순수 계산. 화면·워드·엑셀·실적 앱이 모두 이것만 쓴다.
+var MONTHS = [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 1, 2];
+var QNAMES = ['3월 ~ 5월', '6월 ~ 8월', '9월 ~ 11월', '12월 ~ 2월'];
+
+/** 일정 칸 하나를 읽는다. '12'·'12차수' → 12차수, '4/20, 4/27' → 날짜 2개, '9/1~9/3' → 1차수, 그 밖 → 글 */
+function readCell(s) {
+  s = String(s == null ? '' : s).trim();
+  if (!s || s === '-') return { n: 0, dates: [], text: '' };
+  var m = s.match(/^(\d{1,3})\s*(차수|회|차|번)?$/);
+  if (m) return { n: Number(m[1]), dates: [], text: '' };
+  var parts = s.split(/[,\n]+/).map(function (x) { return x.trim(); }).filter(Boolean), dates = [], n = 0, other = [];
+  parts.forEach(function (x) {
+    var d = x.match(/^(\d{1,2})\s*[\/.월]\s*(\d{1,2})일?(\s*[~\-]\s*(?:(\d{1,2})\s*[\/.월]\s*)?(\d{1,2})일?)?$/), c = x.match(/^(\d{1,3})\s*(차수|회)$/);
+    if (d) dates.push(d[3] ? d[1] + '/' + d[2] + '~' + (d[4] ? d[4] + '/' : '') + d[5] : d[1] + '/' + d[2]);
+    else if (c) n += Number(c[1]);
+    else other.push(x);
+  });
+  return { n: n + dates.length, dates: dates, extra: n, text: other.join(', ') };
+}
+/** 회계연도 Y(3월 시작)의 'M/D' 가 며칠인지. 없는 날짜면 null */
+function dateOf(md, year) {
+  var m = String(md).match(/^(\d{1,2})\/(\d{1,2})/); if (!m) return null;
+  var mo = Number(m[1]), dd = Number(m[2]), y = mo >= 3 ? year : year + 1, d = new Date(Date.UTC(y, mo - 1, dd));
+  return d.getUTCMonth() === mo - 1 && d.getUTCDate() === dd ? d : null;
+}
+function cellLabel(c) {                      // 표·카드에 찍는 글자
+  var a = c.dates.slice(); if (!c.dates.length && c.n) a.push(c.n + '차수'); else if (c.extra) a.push(c.extra + '차수');
+  if (c.text) a.push(c.text); return a.join(', ');
+}
+function num(v) { return v === '' || v == null || isNaN(Number(v)) ? null : Number(v); }
+/** 작년 표기('차수당 15~30명')의 숫자가 올해 값과 맞으면 그대로 쓰고, 어긋나면 버린다 */
+function fits(text, n) {
+  var t = String(text || '').trim(); if (!t) return false;
+  if (n == null) return true;
+  var m = t.match(/(\d[\d,]*)\s*[~\-]\s*(\d[\d,]*)/), f = function (x) { return Number(x.replace(/,/g, '')); };
+  if (m) return f(m[1]) <= n && n <= f(m[2]);
+  m = t.match(/\d[\d,]*/); if (!m) return true;
+  return f(m[0]) === n;
+}
+function schedule(c) {
+  var s = c.일정 || { m: '상시', v: [], 글: '' }, cells = [], i;
+  if (s.m === '월') for (i = 0; i < 12; i++) cells.push(readCell((s.v || [])[i]));
+  if (s.m === '분기') for (i = 0; i < 4; i++) cells.push(readCell((s.v || [])[i]));
+  var total = cells.reduce(function (a, x) { return a + x.n; }, 0);
+  return { m: s.m, cells: cells, total: total, 글: String(s.글 || '').trim() || '연중 상시 운영' };
+}
+/** 이어지는 같은 글자 칸을 한 덩어리로: [{a,b,t}] (0..11 달) */
+function spansOf(S) {
+  if (S.m === '상시') return [{ a: 0, b: 11, t: S.글 }];
+  var out = [], w = S.m === '분기' ? 3 : 1;
+  S.cells.forEach(function (c, i) {
+    var t = cellLabel(c), last = out[out.length - 1];
+    if (!t) { if (w === 1) out.push({ a: i, b: i, t: '' }); else out.push({ a: i * 3, b: i * 3 + 2, t: '' }); return; }
+    if (last && last.t === t && !c.n && last.b === i * w - 1) last.b = i * w + w - 1; else out.push({ a: i * w, b: i * w + w - 1, t: t });
+  });
+  return out;
+}
+function quartersOf(S, note) {
+  if (S.m === '상시' && note) return [{ a: 0, b: 3, t: note }];
+  if (S.m === '상시') { var g = S.글.replace(/\s*운영$/, '').replace(/^연중\s+/, '연중\n'); if (g === '상시') g = '연중\n상시'; return [{ a: 0, b: 3, t: g }]; }
+  var q = [0, 1, 2, 3].map(function (k) {
+    if (S.m === '분기') return cellLabel(S.cells[k]) || '-';
+    var cs = S.cells.slice(k * 3, k * 3 + 3), dates = [], extra = 0, texts = [];
+    cs.forEach(function (c) { dates = dates.concat(c.dates); extra += c.dates.length ? (c.extra || 0) : c.n; if (c.text && texts.indexOf(c.text) < 0) texts.push(c.text); });
+    var a = []; if (dates.length) a.push(dates.join(', ')); if (extra) a.push(extra + '차수');
+    return a.concat(texts).join('\n') || '-';
+  }), out = [];
+  q.forEach(function (t, k) { var l = out[out.length - 1]; if (l && l.t === t && t !== '-' && !/\d/.test(t)) l.b = k; else out.push({ a: k, b: k, t: t }); });
+  return out;
+}
+/** 과정 1건 → 나가는 값 전부. group = 같은 카드에 함께 싣는 과정들(대표 포함) */
+function derive(c, year, group) {
+  var S = schedule(c), typed = num(c.차수), n = S.total || typed, per = num(c.인원);
+  var ppl = num(c.연인원); if (n != null && per != null) ppl = n * per;
+  var G = group && group.length > 1 ? group : null, gs = G ? G.map(schedule) : null, gn = G ? gs.reduce(function (a, x, i) { return a + (x.total || num(G[i].차수) || 0); }, 0) : n;
+  var quarters = quartersOf(S, c.카드글);
+  if (G) quarters = [0, 1, 2, 3].map(function (k) { var t = gs.reduce(function (a, x) { return a + (x.m === '월' ? x.cells.slice(k * 3, k * 3 + 3).reduce(function (b, y) { return b + y.n; }, 0) : x.m === '분기' ? x.cells[k].n : 0); }, 0); return { a: k, b: k, t: t ? t + '차수' : '-' }; });
+  var 횟수글 = c.횟수글 && !(c.횟수글 === '-' && S.m !== '상시' && gn) && fits(c.횟수글, gn) ? c.횟수글 : S.m === '상시' && !c.횟수글 && c.차수글 ? (c.차수글 === '상시' ? '상시 운영' : c.차수글) : gn ? gn + '회' : c.차수글 || '-';
+  var 인원글 = c.인원글 && fits(c.인원글, per) ? c.인원글 : per != null ? '차수당 ' + per + '명' : c.인원글 || '-';
+  return { 차수: n, 연인원: ppl, 횟수글: 횟수글, 인원글: 인원글, 분기: quarters, 달: spansOf(S), 표차수: n != null ? n : c.차수글 || '-', 표인원: per != null ? per : '-',
+    앱: (c.실적 || []).map(function (L) { return appRow(c, L, S, n, ppl, year, (c.실적 || []).length); }) };
+}
+function ymOf(i, year) { var m = MONTHS[i]; return (m >= 3 ? year : year + 1) + '-' + (m < 10 ? '0' : '') + m; }
+/** 실적 앱의 사업 1줄. 나눠 관리하면 나눈 값, 아니면 과정 값 그대로 */
+function appRow(c, L, S, n, ppl, year, k) {
+  var one = k === 1, always = S.m === '상시', months = {}, pick = function (v, d) { return num(v) != null ? num(v) : one ? d : null; };
+  var 차수 = pick(L.차수, n), 인원 = pick(L.인원, ppl), 예산 = pick(L.예산, num(c.예산));
+  if (S.m === '월') S.cells.forEach(function (x, i) { if (x.n) months[ymOf(i, year)] = x.n; });
+  if (S.m === '분기') S.cells.forEach(function (x, q) { for (var j = 0; j < 3; j++) { var e = Math.floor(x.n / 3) + (j < x.n % 3 ? 1 : 0); if (e) months[ymOf(q * 3 + j, year)] = e; } });
+  var keys = Object.keys(months).sort(), same = 차수 != null && 차수 === S.total;
+  return { prev: L.prev || '', 사업명: L.사업명 || c.과정명, 담당자: L.담당 || c.담당, 교육구분: L.교육구분, 세부구분: L.세부구분, 단위: L.단위 || '차수', 지표단위: L.지표단위 || '',
+    계획차수: 차수 == null ? '' : 차수, 계획인원: 인원 == null ? '' : 인원, 계획예산: 예산 == null ? '' : Math.round(예산 * 1000),
+    예정월: always ? '' : keys.join(','), 월별계획: always || !same ? '' : keys.map(function (m) { return m + ':' + months[m]; }).join(','), 상시: always ? 'Y' : 'N',
+    인원행: L.인원행 || 'Y', 비용행: L.비용행 || 'Y', 합계포함: L.합계포함 || 'Y' };
+}
+/** 저장·제출 전에 알려 줄 것. level: 'need' = 꼭 채울 것, 'warn' = 확인만 */
+function check(c, year) {
+  var out = [], S = schedule(c), need = function (f, t) { out.push({ f: f, level: 'need', t: t }); }, warn = function (f, t) { out.push({ f: f, level: 'warn', t: t }); };
+  if (!String(c.과정명 || '').trim()) need('과정명', '과정명을 적어 주세요');
+  if (S.m !== '상시' && !S.cells.some(function (x) { return x.n || x.text; })) need('일정', '언제 하는지 적어 주세요');
+  if (c.싣기 && !c.합침) { if (!c.대상) need('대상', '교육 대상을 적어 주세요'); if (!c.목표) need('목표', '교육 목표를 적어 주세요'); if (!c.내용) need('내용', '교육 내용을 적어 주세요'); }
+  S.cells.forEach(function (x, i) { x.dates.forEach(function (d) {
+    var dt = dateOf(d, year), mo = Number(d.split('/')[0]);
+    if (!dt) { need('일정', d + '는 없는 날짜예요'); return; }
+    var inCell = S.m === '월' ? MONTHS[i] === mo : MONTHS.indexOf(mo) >= i * 3 && MONTHS.indexOf(mo) < i * 3 + 3;
+    if (!inCell) need('일정', d + '가 다른 달 칸에 있어요');
+    if (dt.getUTCDay() === 0 || dt.getUTCDay() === 6) warn('일정', d + '은 ' + '일월화수목금토'[dt.getUTCDay()] + '요일이에요');
+  }); });
+  if ((c.실적 || []).length > 1) {
+    var b = c.실적.map(function (L) { return num(L.예산); }), t = num(c.예산);
+    if (t && b.every(function (x) { return x == null; })) need('실적', '실적을 나눠 관리하는 과정이에요. 예산을 나눠 적어 주세요');
+    else if (t != null) { var s = b.reduce(function (a, x) { return a + (x || 0); }, 0); if (s !== t) need('실적', '나눈 예산 합계 ' + s.toLocaleString() + '이 과정 예산 ' + t.toLocaleString() + '과 달라요'); }
+  }
+  return out;
+}
+if (typeof module !== 'undefined') module.exports = { MONTHS: MONTHS, readCell: readCell, dateOf: dateOf, schedule: schedule, derive: derive, check: check, fits: fits };
+</script><script>var PLAN={"mode":"server","url":"https://script.google.com/macros/s/AKfycbybCVXAUMPCRFOSGCTJi1ddgoKERDmwaAGALDZ7YxgIDrw__Ox_cKYLZDuXNMx4KPl2/exec"};</script><script>// 입력 화면. PLAN = {mode:'local', seed} 또는 {mode:'server', url}
+var A = { me: null, code: '', admin: false, C: [], Y: 2027, tab: '', open: '', st: '', err: '', timers: {}, busy: {}, dirty: {} };
+var MN = MONTHS.map(function (m) { return m + '월'; }), KEY = 'plan2027.v1', DEPTS = ['교육팀', '교육수련팀', '교육행정팀', '감염관리팀', '총무팀', '관리자'];
+function $(s, r) { return (r || document).querySelector(s); }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
+function won(k) { return Number(k).toLocaleString('ko-KR'); }
+function by(id) { return A.C.filter(function (c) { return c.id === id; })[0]; }
+function grp(c) { return A.C.filter(function (x) { return !x.안함 && (x.id === c.id || x.합침 === c.id); }); }
+function out(c) { return derive(c, A.Y, grp(c)); }
+/* ── 저장 */
+function post(b) { return fetch(PLAN.url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ dept: A.me, code: A.code }, b)) }).then(function (r) { return r.json(); }).catch(function () { throw new Error('서버에 연결하지 못했어요'); }); }
+function local() { try { return JSON.parse(localStorage.getItem(KEY)) || null; } catch (e) { return null; } }
+function open_(dept, code) {
+  A.me = dept; A.code = code;
+  if (PLAN.mode === 'local') { var J = local() || PLAN.seed; A.all = JSON.parse(JSON.stringify(J.과정)); A.admin = dept === '관리자'; A.C = A.all.filter(function (c) { return A.admin || c.부서 === dept; }); return Promise.resolve(); }
+  return post({ act: 'open' }).then(function (r) { if (!r.ok) { A.me = null; throw new Error(r.error); } A.C = r.과정; A.admin = r.admin; A.Y = r.연도; });
+}
+function saveSoon(c) { c.상태 = c.상태 === '확인' && check(c, A.Y).some(function (x) { return x.level === 'need'; }) ? '' : c.상태; A.dirty[c.id] = 1; clearTimeout(A.timers[c.id]); state('저장하는 중'); A.timers[c.id] = setTimeout(function () { save(c); }, 700); }
+function save(c) {
+  if (A.busy[c.id]) return; delete A.dirty[c.id];
+  if (PLAN.mode === 'local') { try { localStorage.setItem(KEY, JSON.stringify({ 연도: A.Y, 과정: A.all })); state('저장됨 ' + hm()); } catch (e) { state('이 브라우저에 저장하지 못했어요', 1); } return; }
+  A.busy[c.id] = 1; var rev = c.rev, d = Object.assign({}, c); delete d.rev;
+  post({ act: 'save', c: d, rev: rev }).then(function (r) {
+    A.busy[c.id] = 0;
+    if (r.conflict) { Object.keys(c).forEach(function (k) { delete c[k]; }); Object.assign(c, r.c, { rev: r.rev }); delete A.dirty[c.id]; draw(); state('다른 사람이 먼저 고쳐서 새 내용을 불러왔어요. 방금 적은 것은 다시 적어 주세요', 1); return; }
+    if (!r.ok) throw new Error(r.error); c.id = r.id; c.rev = r.rev; if (A.dirty[c.id]) save(c); else state('저장됨 ' + hm());
+  }).catch(function (e) { A.busy[c.id] = 0; A.dirty[c.id] = 1; state('저장하지 못했어요. 10초 뒤 다시 저장해요 (' + e.message + ')', 1); A.timers[c.id] = setTimeout(function () { save(c); }, 10000); });
+}
+function hm() { var d = new Date(); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
+function state(t, bad) { A.st = t; A.bad = bad; var e = $('#st'); if (e) { e.textContent = t; e.className = bad ? 'bad' : ''; } }
+window.addEventListener('beforeunload', function (e) { if (Object.keys(A.dirty).length) { Object.keys(A.dirty).forEach(function (i) { if (PLAN.mode === 'local') save(by(i)); }); if (PLAN.mode !== 'local') e.preventDefault(); } });
+/* ── 화면 */
+function draw() { $('#app').innerHTML = A.me ? main() : login(); if (A.open) paint(by(A.open)); }
+function login() {
+  return '<form class="login" id="lg"><h1>2027 연간교육계획</h1><p class="sub">부서를 고르고 받은 코드를 넣어 주세요.</p><div class="f"><label for="dp">부서</label><select id="dp">' + DEPTS.map(function (d) { return '<option>' + d + '</option>'; }).join('') + '</select></div>' +
+    (PLAN.mode === 'local' ? '' : '<div class="f"><label for="cd">부서 코드</label><input id="cd" autocomplete="off" maxlength="12"></div>') + '<button class="btn">들어가기</button><p class="bad" role="alert" id="le">' + esc(A.err) + '</p></form>';
+}
+function vis() { return A.C.filter(function (c) { return !A.tab || (A.admin ? c.부서 === A.tab : (c.담당 || '담당 없음') === A.tab); }); }
+function left(L) { return L.filter(function (c) { return c.상태 !== '확인' && !c.안함; }).length; }
+function main() {
+  var L = vis(), n = left(L), total = L.filter(function (c) { return !c.안함; }).length, keys = [];
+  A.C.forEach(function (c) { var k = A.admin ? c.부서 : c.담당 || '담당 없음'; if (keys.indexOf(k) < 0) keys.push(k); });
+  var h = '<header class="top"><div class="brand"><span>건국대학교병원</span>2027 연간교육계획</div><div class="who"><span id="st" role="status" class="' + (A.bad ? 'bad' : '') + '">' + esc(A.st) + '</span><span>' + esc(A.me) + '</span><button class="lk" data-a="out">나가기</button></div></header>';
+  h += '<h1>' + (n ? '과정 ' + total + '개 가운데 ' + n + '개를 확인해 주세요' : '모두 확인했어요. 고맙습니다') + '</h1><p class="sub">작년 계획을 미리 채워 두었어요. 과정을 눌러 달라진 것만 고치고 [확인했어요]를 누르면 끝나요.</p>';
+  if (keys.length > 1) h += '<div class="tabs">' + [''].concat(keys).map(function (k) { var x = k ? A.C.filter(function (c) { return (A.admin ? c.부서 : c.담당 || '담당 없음') === k; }) : A.C; return '<button data-a="tab" data-v="' + esc(k) + '" aria-pressed="' + (A.tab === k) + '">' + esc(k || '전체') + '<small>' + (left(x) ? left(x) + '개 남음' : '끝') + '</small></button>'; }).join('') + '</div>';
+  var last = '';
+  L.map(function (c, i) { return [c, i]; }).sort(function (a, b) { return CAT.indexOf(a[0].cat) - CAT.indexOf(b[0].cat) || a[1] - b[1]; }).forEach(function (p) {
+    var c = p[0]; if (c.cat !== last) { h += '<h2 class="g">' + esc(c.cat) + '</h2><div class="mh"><span></span><span>과정</span><span class="ms">' + MONTHS.map(function (m) { return '<span>' + m + '</span>'; }).join('') + '</span><span class="rt">차수 · 연인원</span><span class="rt">예산(천원)</span></div>'; last = c.cat; }
+    h += '<div id="w-' + c.id + '">' + row(c) + (A.open === c.id ? editor(c) : '') + '</div>';
+  });
+  h += '<p class="tot" id="tot">' + totals() + '</p><div class="act" style="margin-top:22px"><button class="lk" data-a="new">과정 새로 넣기</button>' + (A.admin || PLAN.mode === 'local' ? '<button class="lk" data-a="down">모은 자료 내려받기</button>' : '') + '</div>';
+  return h;
+}
+var CAT = ['핵심가치역량', '핵심가치교육', '리더십역량', '직무역량', '심폐소생술역량', '직종특화역량', '교육지원'];
+function totals() { var L = vis().filter(function (c) { return !c.안함; }); return '예산 합계 <b>' + won(L.reduce(function (a, c) { return a + (Number(c.예산) || 0); }, 0)) + '천원</b>'; }
+function row(c) {
+  var o = out(c), S = schedule(c), ok = c.상태 === '확인', need = check(c, A.Y).filter(function (x) { return x.level === 'need'; });
+  var ms = MONTHS.map(function (m, i) { var on, t = ''; if (S.m === '상시') on = 1; else if (S.m === '분기') { var q = S.cells[Math.floor(i / 3)]; on = q.n || q.text; if (i % 3 === 1 && q.n) t = q.n; } else { on = S.cells[i].n || S.cells[i].text; t = S.cells[i].n || ''; } return '<i class="' + (on ? 'on' : '') + '">' + t + '</i>'; }).join('');
+  return '<button class="r' + (c.안함 ? ' off' : '') + '" data-a="open" data-v="' + c.id + '" aria-expanded="' + (A.open === c.id) + '"><span class="mk ' + (c.안함 ? 'no' : ok ? 'ok' : '') + '"></span><span class="nm">' + esc(c.과정명) + '<small>' + (c.안함 ? '올해 안 함' : ok ? '확인함' : need.length ? esc(need[0].t) : esc(c.sub)) + '</small></span><span class="ms" aria-hidden="true">' + (c.안함 ? '' : ms) + '</span><span class="rt">' + (o.차수 == null ? esc(c.차수글 || '-') : o.차수) + (o.연인원 ? ' · ' + won(o.연인원) + '명' : '') + '</span><span class="rt bd">' + (c.예산 === '' ? '' : won(c.예산)) + '</span></button>';
+}
+function fld(c, k, l, hint, area) { var id = 'f-' + k; return '<div class="f"><label for="' + id + '">' + l + '</label>' + (area ? '<textarea id="' + id + '" data-k="' + k + '" rows="' + area + '">' + esc(c[k]) + '</textarea>' : '<input id="' + id + '" data-k="' + k + '" value="' + esc(c[k]) + '">') + (hint ? '<p class="ly">' + hint + '</p>' : '') + '<div data-e="' + k + '"></div></div>'; }
+function nfld(c, k, l, u, hint) { return '<div class="f"><label for="f-' + k + '">' + l + '</label><div class="u"><input id="f-' + k + '" data-k="' + k + '" data-n="1" inputmode="decimal" value="' + esc(c[k] === '' || c[k] == null ? '' : won(c[k])) + '"><span>' + u + '</span></div>' + (hint ? '<p class="ly">' + hint + '</p>' : '') + '</div>'; }
+function seg(c, k, opts, v) { return '<div class="seg">' + opts.map(function (o) { return '<button type="button" data-a="seg" data-k="' + k + '" data-v="' + esc(o[0]) + '" aria-pressed="' + (v === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div>'; }
+function sched(c) {
+  var s = c.일정, h = seg(c, '일정', [['월', '달마다'], ['분기', '분기마다'], ['상시', '연중 상시']], s.m);
+  if (s.m === '상시') return h + '<div style="margin-top:10px"><input data-c="글" aria-label="계획서에 적을 말" value="' + esc(s.글) + '" placeholder="연중 상시 운영"></div>';
+  var names = s.m === '월' ? MN : QNAMES;
+  return h + '<div class="cells ' + (s.m === '분기' ? 'q' : '') + '">' + names.map(function (n, i) { return '<label>' + n + '<input data-c="' + i + '" value="' + esc(s.v[i] || '') + '"></label>'; }).join('') + '</div><p class="ly">날짜(4/20, 4/27)나 횟수(3)를 적어 주세요. 이틀 넘게 이어지면 5/4~5/7처럼 적어요.</p>';
+}
+function editor(c) {
+  var y = c.작년 || {}, team = c.부서 === '교육팀', p = c.방식, h = '<div class="ed"><div>';
+  if (c.메모) h += '<p class="memo"><b>미리 채운 근거</b> ' + esc(c.메모) + '</p>';
+  h += '<div class="f"><div class="l">언제 하나요</div><div id="sc">' + sched(c) + '</div>' + (y.일정 ? '<p class="ly">작년 ' + esc(y.일정) + '</p>' : '') + '<div data-e="일정"></div></div>';
+  h += '<div class="two">' + nfld(c, '인원', '한 번에 몇 명', '명', y.인원 != null && y.인원 !== '' ? '작년 ' + esc(y.인원) + (isNaN(y.인원) ? '' : '명') : '') + '<div class="f"><label for="f-시간">한 번에 몇 시간</label><input id="f-시간" data-k="시간" value="' + esc(c.시간) + '">' + (y.시간 && y.시간 !== '-' ? '<p class="ly">작년 ' + esc(y.시간) + '</p>' : '') + '</div></div>';
+  h += '<div id="cnt" ' + (c.일정.m === '상시' ? '' : 'hidden') + '>' + nfld(c, '차수', '일 년에 몇 번 (정해져 있으면)', '회') + '</div><p class="sum" id="sum"></p>';
+  h += '<div class="two"><div class="f"><div class="l">어떻게</div>' + seg(c, '방식', [['오프라인', '오프라인'], ['온라인', '온라인'], ['온/오프라인', '둘 다']], /온.*오프/.test(p) ? '온/오프라인' : p) + '</div>' + fld(c, '장소', '어디서') + '</div>';
+  h += nfld(c, '예산', '예산', '천원', y.예산 != null && y.예산 !== '' ? '작년 ' + won(y.예산) + '천원' : '') ;
+  if (c.싣기 && !c.합침) h += fld(c, '대상', '교육 대상', '', 2) + fld(c, '목표', '교육 목표', '한 줄로, ‘~할 수 있다’로 끝내 주세요.', 3) + fld(c, '내용', '교육 내용 및 기대 효과', '한 줄에 하나씩 3~4줄. 거칠게 적어도 계획서를 만들 때 다듬어요.', 7);
+  else if (c.합침) h += '<p class="memo">이 과정은 계획서에서 ‘' + esc(by(c.합침) ? by(c.합침).카드명 : '') + '’ 카드에 함께 실려요. 목표와 내용은 거기에 적어요.</p>';
+  if (team && (c.실적 || []).length > 1) {
+    h += '<div class="f"><div class="l">실적은 이렇게 나눠 관리해요</div><div class="sp h"><span></span><span>차수</span><span>연인원</span><span>예산(천원)</span></div>' + c.실적.map(function (L, i) { return '<div class="sp"><span>' + esc(L.사업명) + '</span>' + ['차수', '인원', '예산'].map(function (k) { return '<input data-s="' + i + '" data-sk="' + k + '" inputmode="decimal" aria-label="' + esc(L.사업명 + ' ' + k) + '" value="' + esc(L[k] === '' || L[k] == null ? '' : won(L[k])) + '">'; }).join('') + '</div>'; }).join('') + '<div data-e="실적"></div></div>';
+  }
+  h += '<details' + (c.신규 && !c.과정명 ? ' open' : '') + '><summary>과정명·담당 바꾸기</summary>' + fld(c, '과정명', '과정명 (일정표)') + (c.싣기 && !c.합침 ? fld(c, '카드명', '과정명 (계획서 카드)', '줄을 바꾸면 카드에서도 줄이 바뀌어요.', 2) : '') + '<div class="two">' + fld(c, 'sub', '구분') + (team ? fld(c, '담당', '담당자') : '') + '</div>' +
+    '<div class="f"><div class="l">교육요구도조사 결과를 반영했나요</div>' + seg(c, '요구도', [['1', '반영함'], ['', '아니요']], c.요구도 ? '1' : '') + '</div></details>';
+  h += '<div class="act"><button class="btn" data-a="ok">확인했어요</button><button class="lk" data-a="skip">' + (c.안함 ? '다시 넣기' : '올해는 안 해요') + '</button><span class="bad" role="alert" id="oe"></span></div></div>';
+  return h + '<aside class="pv"><p>' + (c.합침 ? '함께 실리는 카드' : c.싣기 ? '계획서에 이렇게 실려요' : c.표싣기 ? '일정표에만 실리는 과정이에요' : '계획서에는 싣지 않고 실적만 관리해요') + '</p><div id="pv"></div></aside></div>';
+}
+function card(c) {
+  var o = out(c), q = QNAMES.map(function (n, i) { var s = o.분기.filter(function (x) { return x.a <= i && i <= x.b; })[0]; return '<b>' + n + '</b><span>' + esc(s.t) + '</span>'; }).join('');
+  var li = function (t) { return esc(t || '-').split('\n').map(function (x) { return x; }).join('\n'); };
+  return '<div class="card"><div class="ch"><div>' + esc(c.sub) + '<div class="cn">' + esc(c.카드명 || c.과정명) + '</div></div><div class="ct"><b>방식</b><span>' + esc(c.방식 || '-') + '</span><b>인원</b><span>' + esc(o.인원글) + '</span><b>횟수</b><span>' + esc(o.횟수글) + '</span><b>시간</b><span>' + esc(c.시간 || '-') + '</span><b>장소</b><span>' + esc(c.장소 || '-') + '</span></div><div class="ct"><div class="h">교육 일정</div>' + q + '</div></div><div class="cb"><b>대상</b><span>' + li(c.대상) + '</span><b>목표</b><span>' + li(c.목표) + '</span><b>내용</b><span>' + li(c.내용) + '</span></div></div>';
+}
+function paint(c) {                       // 적는 동안 바뀌는 곳만 다시 그린다
+  if (!c || !$('#pv')) return; var o = out(c), S = schedule(c), lead = c.합침 ? by(c.합침) : c;
+  $('#pv').innerHTML = c.싣기 && lead ? card(lead) : ''; var per = num(c.인원);
+  $('#sum').innerHTML = o.차수 != null && per != null ? '일 년 <b>' + won(o.차수) + '번 × ' + won(per) + '명 = ' + won(o.연인원) + '명</b>' : o.차수 != null ? '일 년 <b>' + won(o.차수) + '번</b>' : '';
+  var want = (c.작년 || {}).차수, P = check(c, A.Y); document.querySelectorAll('[data-e]').forEach(function (e) { e.innerHTML = P.filter(function (x) { return x.f === e.dataset.e; }).map(function (x) { return '<p class="' + (x.level === 'need' ? 'e' : 'w') + '">' + esc(x.t) + '</p>'; }).join(''); });
+  if (S.m !== '상시' && num(c.차수) != null && S.total && S.total !== num(c.차수)) { var e = $('[data-e="일정"]'); e.innerHTML += '<p class="w">적은 일정은 ' + S.total + '번이에요. ' + (/차수|회/.test(c.메모) ? '사업계획서는 ' : '처음 계획은 ') + won(c.차수) + '번이었어요.</p>'; }
+}
+function touch(c) { paint(c); var w = $('#w-' + c.id); if (w) { var b = w.firstElementChild, t = document.createElement('div'); t.innerHTML = row(c); w.replaceChild(t.firstChild, b); } $('#tot').innerHTML = totals(); saveSoon(c); }
+document.addEventListener('submit', function (e) { e.preventDefault(); A.err = ''; $('#le').textContent = '불러오는 중이에요'; open_($('#dp').value, $('#cd') ? $('#cd').value : '').then(function () { try { sessionStorage.setItem('plan.me', JSON.stringify([A.me, A.code])); } catch (x) {} draw(); }).catch(function (x) { A.me = null; $('#le').textContent = x.message; }); });
+document.addEventListener('input', function (e) {
+  var t = e.target, c = by(A.open); if (!c) return; var nv = function () { var v = t.value.replace(/[,\s]/g, ''); return v === '' || isNaN(v) ? '' : Number(v); };
+  if (t.dataset.k) { c[t.dataset.k] = t.dataset.n ? nv() : t.value; if (t.dataset.k === '인원') { if (!fits(c.인원글, num(c.인원))) c.인원글 = ''; } }
+  else if (t.dataset.c) { if (t.dataset.c === '글') { c.일정.글 = t.value; c.카드글 = ''; } else c.일정.v[Number(t.dataset.c)] = t.value; }
+  else if (t.dataset.s) c.실적[Number(t.dataset.s)][t.dataset.sk] = nv();
+  else return; touch(c);
+});
+document.addEventListener('click', function (e) {
+  var b = e.target.closest('[data-a]'); if (!b) return; var a = b.dataset.a, v = b.dataset.v, c = by(A.open);
+  if (a === 'open') { A.open = A.open === v ? '' : v; draw(); var w = $('#w-' + v); if (w) { w.firstElementChild.focus({ preventScroll: true }); if (A.open) w.scrollIntoView({ block: 'start' }); } }
+  if (a === 'tab') { A.tab = v; A.open = ''; draw(); }
+  if (a === 'out') { try { sessionStorage.removeItem('plan.me'); } catch (x) {} A.me = null; A.open = A.tab = ''; draw(); }
+  if (a === 'seg') {
+    if (b.dataset.k === '일정') { if (c.일정.m === v) return; c._일정 = c._일정 || {}; c._일정[c.일정.m] = c.일정; c.일정 = c._일정[v] || { m: v, v: v === '상시' ? [] : Array(v === '월' ? 12 : 4).fill(''), 글: v === '상시' ? '연중 상시 운영' : '' }; var keep = c._일정; delete c._일정; $('#sc').innerHTML = sched(c); $('#cnt').hidden = v !== '상시'; touch(c); Object.defineProperty(c, '_일정', { value: keep, enumerable: false, configurable: true, writable: true }); return; }
+    c[b.dataset.k] = b.dataset.k === '요구도' ? !!v : v; b.parentNode.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', x === b); }); touch(c);
+  }
+  if (a === 'ok') { var P = check(c, A.Y).filter(function (x) { return x.level === 'need'; }); if (P.length) { $('#oe').textContent = P[0].t; return; } c.상태 = '확인'; c.안함 = false; saveSoon(c); var L = vis(), i = L.indexOf(c), nx = L.slice(i + 1).concat(L.slice(0, i)).filter(function (x) { return x.상태 !== '확인' && !x.안함; })[0]; A.open = nx ? nx.id : ''; draw(); if (nx) { $('#w-' + nx.id).scrollIntoView({ block: 'start' }); $('#w-' + nx.id).firstElementChild.focus({ preventScroll: true }); } else scrollTo(0, 0); }
+  if (a === 'skip') { c.안함 = !c.안함; c.상태 = ''; saveSoon(c); if (c.안함) A.open = ''; draw(); }
+  if (a === 'new') {
+    var dept = A.admin ? A.tab || '교육팀' : A.me, s = (A.tab && vis()[0]) || A.C[0] || { cat: '직무역량', sub: '' }, n = { id: '', cat: s.cat, sub: s.sub, 과정명: '', 요구도: false, 카드명: '', 머리띠: '', 카드: null, 합침: '', 싣기: true, 표싣기: true, 부서: dept, 담당: !A.admin && A.tab !== '담당 없음' ? A.tab : '', 방식: '오프라인', 장소: '', 장소표: '원내', 인원: '', 인원글: '', 횟수글: '', 차수: '', 차수글: '', 시간: '', 연인원: '', 일정: { m: '월', v: Array(12).fill(''), 글: '' }, 대상: '', 목표: '', 내용: '', 예산: '', 실적: [], 작년: {}, 메모: '', 상태: '', 신규: true };
+    if (dept === '교육팀') { var r = (A.C.filter(function (x) { return x.sub === s.sub && x.실적.length; })[0] || { 실적: [{}] }).실적[0]; n.실적 = [{ prev: '', 사업명: '', 담당: '', 교육구분: r.교육구분 || s.cat, 세부구분: r.세부구분 || s.sub, 단위: '차수', 차수: '', 인원: '', 예산: '', 작년: {}, 올해실적: [0, 0, 0] }]; }
+    var add = function (id, rev) { n.id = id; if (rev) n.rev = rev; A.C.push(n); if (A.all) A.all.push(n); A.open = id; draw(); $('#w-' + id).scrollIntoView({ block: 'start' }); $('#f-과정명').focus(); };
+    if (PLAN.mode === 'local') add('C' + ('00' + (A.all.reduce(function (m, x) { return Math.max(m, Number(x.id.slice(1))); }, 0) + 1)).slice(-3)); else post({ act: 'save', c: Object.assign({}, n) }).then(function (r) { if (!r.ok) throw new Error(r.error); add(r.id, r.rev); }).catch(function (x) { state(x.message, 1); });
+  }
+  if (a === 'down') { var J = { 연도: A.Y, 과정: PLAN.mode === 'local' ? A.all : A.C }, u = URL.createObjectURL(new Blob([JSON.stringify(J, null, 1)], { type: 'application/json' })), l = document.createElement('a'); l.href = u; l.download = '2027_연간교육계획_자료.json'; l.click(); setTimeout(function () { URL.revokeObjectURL(u); }, 5000); }
+});
+(function () { var s = null; try { s = JSON.parse(sessionStorage.getItem('plan.me')); } catch (e) {} if (s) open_(s[0], s[1]).then(draw, function () { A.me = null; draw(); }); else draw(); })();
+</script></body></html>
