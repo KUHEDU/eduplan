@@ -185,7 +185,7 @@ window.addEventListener('beforeunload', function (e) { if (Object.keys(A.dirty).
 function draw() { $('#app').innerHTML = A.me ? main() : login(); if (A.open) paint(by(A.open)); }
 function login() {
   return '<form class="login" id="lg"><h1>2027 연간교육계획</h1><p class="sub">부서를 고르고 받은 코드를 넣어 주세요.</p><div class="f"><label for="dp">부서</label><select id="dp">' + DEPTS.map(function (d) { return '<option>' + d + '</option>'; }).join('') + '</select></div>' +
-    (PLAN.mode === 'local' ? '' : '<div class="f"><label for="cd">부서 코드</label><input id="cd" autocomplete="off" maxlength="12"></div>') + '<button class="btn">들어가기</button><p class="bad" role="alert" id="le">' + esc(A.err) + '</p></form>';
+    (PLAN.mode === 'local' ? '' : '<div class="f"><label for="cd">부서 코드</label><input id="cd" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="숫자 4자리"></div>') + '<button class="btn">들어가기</button><p class="bad" role="alert" id="le">' + esc(A.err) + '</p></form>';
 }
 function vis() { return A.C.filter(function (c) { return !A.tab || (A.admin ? c.부서 === A.tab : (c.담당 || '담당 없음') === A.tab); }); }
 function left(L) { return L.filter(function (c) { return c.상태 !== '확인' && !c.안함; }).length; }
