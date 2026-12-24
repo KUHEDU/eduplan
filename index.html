@@ -204,7 +204,7 @@ function sync() {
     .catch(function (e) { A.syncing = 0; if (A.me !== me) return; state('운영실적 앱에 아직 반영하지 못했어요. 1분 뒤 다시 해요 (' + e.message + ')', 1); syncSoon(60000); });
 }
 /* ── 말머리: 화면에는 줄마다 '- ' 를 보여 주고, 저장은 글만 한다(계획서 카드가 말머리를 붙인다) */
-var BUL = { 대상: 1, 목표: 1, 내용: 1 };
+var BUL = { 내용: 1 };
 function bul(t) { t = String(t == null ? '' : t); return t.trim() === '-' ? t : t.split('\n').map(function (l) { return !l.trim() || /^(\s|\[|\*|※|\d+[.)])/.test(l) ? l : '- ' + l; }).join('\n'); }
 function unbul(t) { return String(t).split('\n').map(function (l) { return l.replace(/^[-•·]\s*/, ''); }).join('\n').replace(/\s+$/, ''); }
 function hm() { var d = new Date(); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
@@ -293,7 +293,7 @@ function editor(c) {
 function card(c) {
   var o = out(c), q = QNAMES.map(function (n, i) { var s = o.분기.filter(function (x) { return x.a <= i && i <= x.b; })[0]; return '<b>' + n + '</b><span>' + esc(s.t) + '</span>'; }).join('');
   var li = function (t) { return esc(bul(t) || '-'); };
-  return '<div class="card"><div class="ch"><div>' + esc(c.sub) + '<div class="cn">' + esc(o.카드명) + '</div></div><div class="ct"><b>방식</b><span>' + esc(c.방식 || '-') + '</span><b>인원</b><span>' + esc(o.인원글) + '</span><b>횟수</b><span>' + esc(o.횟수글) + '</span><b>시간</b><span>' + esc(o.시간글 || '-') + '</span><b>장소</b><span>' + esc(c.장소 || '-') + '</span></div><div class="ct"><div class="h">교육 일정</div>' + q + '</div></div><div class="cb"><b>대상</b><span>' + li(c.대상) + '</span><b>목표</b><span>' + li(c.목표) + '</span><b>내용</b><span>' + li(c.내용) + '</span></div></div>';
+  return '<div class="card"><div class="ch"><div>' + esc(c.sub) + '<div class="cn">' + esc(o.카드명) + '</div></div><div class="ct"><b>방식</b><span>' + esc(c.방식 || '-') + '</span><b>인원</b><span>' + esc(o.인원글) + '</span><b>횟수</b><span>' + esc(o.횟수글) + '</span><b>시간</b><span>' + esc(o.시간글 || '-') + '</span><b>장소</b><span>' + esc(c.장소 || '-') + '</span></div><div class="ct"><div class="h">교육 일정</div>' + q + '</div></div><div class="cb"><b>대상</b><span>' + esc(c.대상 || '-') + '</span><b>목표</b><span>' + esc(c.목표 || '-') + '</span><b>내용</b><span>' + li(c.내용) + '</span></div></div>';
 }
 function paint(c) {                       // 적는 동안 바뀌는 곳만 다시 그린다
   if (!c || !$('#pv')) return; var o = out(c), S = schedule(c), lead = c.합침 ? by(c.합침) : c;
