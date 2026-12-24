@@ -182,7 +182,7 @@ function local() { try { return JSON.parse(localStorage.getItem(KEY)) || null; }
 function open_(dept, code) {
   A.me = dept; A.code = code;
   if (PLAN.mode === 'local') { var J = local() || PLAN.seed; A.all = JSON.parse(JSON.stringify(J.과정)); A.admin = dept === '관리자'; A.C = A.all.filter(function (c) { return A.admin || c.부서 === dept; }); return Promise.resolve(); }
-  return post({ act: 'open' }).then(function (r) { if (!r.ok) { A.me = null; throw new Error(r.error); } A.C = r.과정; A.admin = r.admin; A.Y = r.연도; });
+  return post({ act: 'open' }).then(function (r) { if (!r.ok) { A.me = null; throw new Error(r.error); } A.C = r.과정; A.admin = r.admin; A.Y = r.연도; A.link = r.연동; syncSoon(); });
 }
 function saveSoon(c) { c.상태 = c.상태 === '확인' && check(c, A.Y).some(function (x) { return x.level === 'need'; }) ? '' : c.상태; A.dirty[c.id] = 1; clearTimeout(A.timers[c.id]); state('저장하는 중'); A.timers[c.id] = setTimeout(function () { save(c); }, 700); }
 function save(c) {
@@ -192,9 +192,21 @@ function save(c) {
   post({ act: 'save', c: d, rev: rev }).then(function (r) {
     A.busy[c.id] = 0;
     if (r.conflict) { Object.keys(c).forEach(function (k) { delete c[k]; }); Object.assign(c, r.c, { rev: r.rev }); delete A.dirty[c.id]; draw(); state('다른 사람이 먼저 고쳐서 새 내용을 불러왔어요. 방금 적은 것은 다시 적어 주세요', 1); return; }
-    if (!r.ok) throw new Error(r.error); c.id = r.id; c.rev = r.rev; if (A.dirty[c.id]) save(c); else state('저장됨 ' + hm());
+    if (!r.ok) throw new Error(r.error); c.id = r.id; c.rev = r.rev; if (A.dirty[c.id]) save(c); else { state('저장됨 ' + hm()); syncSoon(); }
   }).catch(function (e) { A.busy[c.id] = 0; A.dirty[c.id] = 1; state('저장하지 못했어요. 10초 뒤 다시 저장해요 (' + e.message + ')', 1); A.timers[c.id] = setTimeout(function () { save(c); }, 10000); });
 }
+/* ── 운영실적 앱 반영: 교육팀 과정을 확인하거나 안 하기로 하면 서버가 실적 앱 시트로 넘긴다 */
+function waiting(c) { return A.link && c.부서 === '교육팀' && (c.상태 === '확인' || c.안함) && A.link[c.id] !== c.rev; }
+function syncSoon(ms) { if (!A.link || !A.C.some(waiting)) return; clearTimeout(A.syncT); A.syncT = setTimeout(sync, ms || 1500); }
+function sync() {
+  if (A.syncing) return; if (Object.keys(A.dirty).length) return syncSoon(); var me = A.me; if (!me) return; A.syncing = 1;
+  post({ act: 'sync' }).then(function (r) { A.syncing = 0; if (A.me !== me) return; if (!r.ok) throw new Error(r.error); A.link = r.연동; A.C.forEach(function (c) { if (r.ids.indexOf(c.id) >= 0) rerow(c); }); if (r.n) state('운영실적 앱에도 반영했어요 ' + hm()); syncSoon(); })
+    .catch(function (e) { A.syncing = 0; if (A.me !== me) return; state('운영실적 앱에 아직 반영하지 못했어요. 1분 뒤 다시 해요 (' + e.message + ')', 1); syncSoon(60000); });
+}
+/* ── 말머리: 화면에는 줄마다 '- ' 를 보여 주고, 저장은 글만 한다(계획서 카드가 말머리를 붙인다) */
+var BUL = { 대상: 1, 목표: 1, 내용: 1 };
+function bul(t) { t = String(t == null ? '' : t); return t.trim() === '-' ? t : t.split('\n').map(function (l) { return !l.trim() || /^(\s|\[|\*|※|\d+[.)])/.test(l) ? l : '- ' + l; }).join('\n'); }
+function unbul(t) { return String(t).split('\n').map(function (l) { return l.replace(/^[-•·]\s*/, ''); }).join('\n').replace(/\s+$/, ''); }
 function hm() { var d = new Date(); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
 function state(t, bad) { A.st = t; A.bad = bad; var e = $('#st'); if (e) { e.textContent = t; e.className = bad ? 'bad' : ''; } }
 window.addEventListener('beforeunload', function (e) { if (Object.keys(A.dirty).length) { Object.keys(A.dirty).forEach(function (i) { if (PLAN.mode === 'local') save(by(i)); }); if (PLAN.mode !== 'local') e.preventDefault(); } });
@@ -248,9 +260,9 @@ function setWho(c, n) { (c.실적 || []).forEach(function (l) { if (!l.담당 ||
 function row(c) {
   var o = out(c), S = schedule(c), ok = c.상태 === '확인', need = check(c, A.Y).filter(function (x) { return x.level === 'need'; });
   var ms = MONTHS.map(function (m, i) { var on, t = ''; if (S.m === '상시') on = 1; else if (S.m === '분기') { var q = S.cells[Math.floor(i / 3)]; on = q.n || q.text; if (i % 3 === 1 && q.n) t = q.n; } else { on = S.cells[i].n || S.cells[i].text; t = S.cells[i].n || ''; } return '<i class="' + (on ? 'on' : '') + '">' + t + '</i>'; }).join('');
-  return '<button class="r' + (c.안함 ? ' off' : '') + '" data-a="open" data-v="' + c.id + '" aria-expanded="' + (A.open === c.id) + '"><span class="mk ' + (c.안함 ? 'no' : ok ? 'ok' : '') + '"></span><span class="nm">' + esc(c.과정명) + '<small>' + (c.안함 ? '올해 안 함' : ok ? '확인함' : need.length ? esc(need[0].t) : esc(c.sub)) + '</small></span><span class="ms" aria-hidden="true">' + (c.안함 ? '' : ms) + '</span><span class="rt">' + (o.차수 == null ? esc(c.차수글 || '-') : o.차수) + (o.연인원 ? ' · ' + won(o.연인원) + '명' : '') + '</span><span class="rt bd">' + (c.예산 === '' ? '' : won(c.예산)) + '</span></button>';
+  return '<button class="r' + (c.안함 ? ' off' : '') + '" data-a="open" data-v="' + c.id + '" aria-expanded="' + (A.open === c.id) + '"><span class="mk ' + (c.안함 ? 'no' : ok ? 'ok' : '') + '"></span><span class="nm">' + esc(c.과정명) + '<small>' + (c.안함 ? '올해 안 함' : ok ? '확인함' + (A.link && c.부서 === '교육팀' ? waiting(c) ? ' · 운영실적 앱에 넣는 중' : ' · 운영실적 앱에 반영됨' : '') : need.length ? esc(need[0].t) : esc(c.sub)) + '</small></span><span class="ms" aria-hidden="true">' + (c.안함 ? '' : ms) + '</span><span class="rt">' + (o.차수 == null ? esc(c.차수글 || '-') : o.차수) + (o.연인원 ? ' · ' + won(o.연인원) + '명' : '') + '</span><span class="rt bd">' + (c.예산 === '' ? '' : won(c.예산)) + '</span></button>';
 }
-function fld(c, k, l, hint, area) { var id = 'f-' + k; return '<div class="f"><label for="' + id + '">' + l + '</label>' + (area ? '<textarea id="' + id + '" data-k="' + k + '" rows="' + area + '">' + esc(c[k]) + '</textarea>' : '<input id="' + id + '" data-k="' + k + '" value="' + esc(c[k]) + '">') + (hint ? '<p class="ly">' + hint + '</p>' : '') + '<div data-e="' + k + '"></div></div>'; }
+function fld(c, k, l, hint, area) { var id = 'f-' + k; return '<div class="f"><label for="' + id + '">' + l + '</label>' + (area ? '<textarea id="' + id + '" data-k="' + k + '" rows="' + area + '">' + esc(BUL[k] ? bul(c[k]) : c[k]) + '</textarea>' : '<input id="' + id + '" data-k="' + k + '" value="' + esc(c[k]) + '">') + (hint ? '<p class="ly">' + hint + '</p>' : '') + '<div data-e="' + k + '"></div></div>'; }
 function nfld(c, k, l, u, hint) { return '<div class="f"><label for="f-' + k + '">' + l + '</label><div class="u"><input id="f-' + k + '" data-k="' + k + '" data-n="1" inputmode="decimal" value="' + esc(c[k] === '' || c[k] == null ? '' : won(c[k])) + '"><span>' + u + '</span></div>' + (hint ? '<p class="ly">' + hint + '</p>' : '') + '</div>'; }
 function hourUnit(v) { return hoursOf(v) != null || !String(v || '').trim() || /^[\d.~\s-]+$/.test(v) && v !== '-'; }   // '개별' 같은 말에는 단위를 붙이지 않는다
 function seg(c, k, opts, v) { return '<div class="seg">' + opts.map(function (o) { return '<button type="button" data-a="seg" data-k="' + k + '" data-v="' + esc(o[0]) + '" aria-pressed="' + (v === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div>'; }
@@ -268,19 +280,19 @@ function editor(c) {
   h += '<div class="two">' + nfld(c, '인원', '한 번에 몇 명', '명', y.인원 != null && y.인원 !== '' ? '작년 ' + esc(y.인원) + (isNaN(y.인원) ? '' : '명') : '') + '<div class="f"><label for="f-시간">한 번에 몇 시간</label><div class="u"><input id="f-시간" data-k="시간" value="' + esc(hoursOf(c.시간) || c.시간) + '"><span id="hu"' + (hourUnit(c.시간) ? '' : ' hidden') + '>시간</span></div>' + (y.시간 && y.시간 !== '-' ? '<p class="ly">작년 ' + esc(hoursOf(y.시간) ? hoursOf(y.시간) + '시간' : y.시간) + '</p>' : '') + '</div></div>';
   h += '<div id="cnt" ' + (c.일정.m === '상시' ? '' : 'hidden') + '>' + nfld(c, '차수', '일 년에 몇 번 (정해져 있으면)', '회') + '</div><p class="sum" id="sum"></p>';
   h += '<div class="two"><div class="f"><div class="l">어떻게</div>' + seg(c, '방식', [['오프라인', '오프라인'], ['온라인', '온라인'], ['온/오프라인', '둘 다']], /온.*오프/.test(p) ? '온/오프라인' : p) + '</div>' + fld(c, '장소', '어디서') + '</div>';
-  h += nfld(c, '예산', '예산', '천원', y.예산 != null && y.예산 !== '' ? '작년 ' + won(y.예산) + '천원' : '') ;
+  h += nfld(c, '예산', c.계획예산 != null ? '2027 예산' : '예산', '천원', c.계획예산 != null ? '2027 사업계획서 금액 ' + won(c.계획예산) + '천원' + (c.예산근거 ? ' (' + esc(c.예산근거) + ')' : '') : y.예산 ? '작년 ' + won(y.예산) + '천원' : '') ;
   if (c.싣기 && !c.합침) h += fld(c, '대상', '교육 대상', '', 2) + fld(c, '목표', '교육 목표', '한 줄로, ‘~할 수 있다’로 끝내 주세요.', 3) + fld(c, '내용', '교육 내용 및 기대 효과', '한 줄에 하나씩 3~4줄. 거칠게 적어도 계획서를 만들 때 다듬어요.', 7);
   else if (c.합침) h += '<p class="memo">이 과정은 계획서에서 ‘' + esc(by(c.합침) ? out(by(c.합침)).카드명 : '') + '’ 카드에 함께 실려요. 목표와 내용은 거기에 적어요.</p>';
   if (team && (c.실적 || []).length > 1) {
     h += '<div class="f"><div class="l">실적은 이렇게 나눠 관리해요</div><div class="sp h"><span></span><span>차수</span><span>연인원</span><span>예산(천원)</span></div>' + c.실적.map(function (L, i) { return '<div class="sp"><span>' + esc(L.사업명) + '</span>' + ['차수', '인원', '예산'].map(function (k) { return '<input data-s="' + i + '" data-sk="' + k + '" inputmode="decimal" aria-label="' + esc(L.사업명 + ' ' + k) + '" value="' + esc(L[k] === '' || L[k] == null ? '' : won(L[k])) + '">'; }).join('') + '</div>'; }).join('') + '<div data-e="실적"></div></div>';
   }
   h += '<div class="f"><div class="l">교육요구도조사 결과를 반영했나요</div>' + seg(c, '요구도', [['1', '반영함'], ['', '아니요']], c.요구도 ? '1' : '') + '</div>';
-  h += '<div class="act"><button class="btn" data-a="ok">확인했어요</button><button class="lk" data-a="skip">' + (c.안함 ? '다시 넣기' : '올해는 안 해요') + '</button><span class="bad" role="alert" id="oe"></span></div></div>';
+  h += '<div class="act"><button class="btn" data-a="ok">확인했어요</button><button class="lk" data-a="skip">' + (c.안함 ? '다시 넣기' : '올해는 안 해요') + '</button><span class="bad" role="alert" id="oe"></span></div>' + (team && A.link ? '<p class="ly">확인하면 운영실적 앱의 2027년 사업에도 들어가요. 나중에 고치면 다시 눌러 주세요.</p>' : '') + '</div>';
   return h + '<aside class="pv"><p>' + (c.합침 ? '함께 실리는 카드' : c.싣기 ? '계획서에 이렇게 실려요' : c.표싣기 ? '일정표에만 실리는 과정이에요' : '계획서에는 싣지 않고 실적만 관리해요') + '</p><div id="pv"></div></aside></div>';
 }
 function card(c) {
   var o = out(c), q = QNAMES.map(function (n, i) { var s = o.분기.filter(function (x) { return x.a <= i && i <= x.b; })[0]; return '<b>' + n + '</b><span>' + esc(s.t) + '</span>'; }).join('');
-  var li = function (t) { return esc(t || '-').split('\n').map(function (x) { return x; }).join('\n'); };
+  var li = function (t) { return esc(bul(t) || '-'); };
   return '<div class="card"><div class="ch"><div>' + esc(c.sub) + '<div class="cn">' + esc(o.카드명) + '</div></div><div class="ct"><b>방식</b><span>' + esc(c.방식 || '-') + '</span><b>인원</b><span>' + esc(o.인원글) + '</span><b>횟수</b><span>' + esc(o.횟수글) + '</span><b>시간</b><span>' + esc(o.시간글 || '-') + '</span><b>장소</b><span>' + esc(c.장소 || '-') + '</span></div><div class="ct"><div class="h">교육 일정</div>' + q + '</div></div><div class="cb"><b>대상</b><span>' + li(c.대상) + '</span><b>목표</b><span>' + li(c.목표) + '</span><b>내용</b><span>' + li(c.내용) + '</span></div></div>';
 }
 function paint(c) {                       // 적는 동안 바뀌는 곳만 다시 그린다
@@ -290,16 +302,23 @@ function paint(c) {                       // 적는 동안 바뀌는 곳만 다�
   var want = (c.작년 || {}).차수, P = check(c, A.Y); document.querySelectorAll('[data-e]').forEach(function (e) { e.innerHTML = P.filter(function (x) { return x.f === e.dataset.e; }).map(function (x) { return '<p class="' + (x.level === 'need' ? 'e' : 'w') + '">' + esc(x.t) + '</p>'; }).join(''); });
   if (S.m !== '상시' && num(c.차수) != null && S.total && S.total !== num(c.차수)) { var e = $('[data-e="일정"]'); e.innerHTML += '<p class="w">적은 일정은 ' + S.total + '번이에요. ' + (/차수|회/.test(c.메모) ? '사업계획서는 ' : '처음 계획은 ') + won(c.차수) + '번이었어요.</p>'; }
 }
-function touch(c) { paint(c); var w = $('#w-' + c.id); if (w) { var b = w.firstElementChild, t = document.createElement('div'); t.innerHTML = row(c); w.replaceChild(t.firstChild, b); } $('#tot').innerHTML = totals(); saveSoon(c); }
+function reopen(c) { if (c.부서 === '교육팀' && c.상태 === '확인') c.상태 = ''; }   // 고치는 중인 값이 실적 앱으로 넘어가지 않게 다시 확인을 받는다
+function rerow(c) { var w = $('#w-' + c.id); if (w) { var b = w.firstElementChild, t = document.createElement('div'); t.innerHTML = row(c); w.replaceChild(t.firstChild, b); } }
+function touch(c) { reopen(c); paint(c); rerow(c); $('#tot').innerHTML = totals(); saveSoon(c); }
 document.addEventListener('submit', function (e) { e.preventDefault(); A.err = ''; $('#le').textContent = '불러오는 중이에요'; open_($('#dp').value, $('#cd') ? $('#cd').value : '').then(function () { try { sessionStorage.setItem('plan.me', JSON.stringify([A.me, A.code])); } catch (x) {} draw(); }).catch(function (x) { A.me = null; $('#le').textContent = x.message; }); });
 document.addEventListener('input', function (e) {
   var t = e.target, c = by(A.open); if (!c) return; var nv = function () { var v = t.value.replace(/[,\s]/g, ''); return v === '' || isNaN(v) ? '' : Number(v); };
-  if (t.dataset.p) { if (t.dataset.p === 'sub') setSub(c, Number(t.value)); else setWho(c, t.value); saveSoon(c); draw(); var again = document.getElementById(t.id); if (again) { again.focus({ preventScroll: true }); $('#w-' + c.id).scrollIntoView({ block: 'start' }); } return; }
-  if (t.dataset.k) { if (t.dataset.k === '과정명' && (c.실적 || []).length === 1) c.실적[0].사업명 = t.value; c[t.dataset.k] = t.dataset.n ? nv() : t.dataset.k === '시간' ? hourText(t.value) : t.value; if (t.dataset.k === '시간') $('#hu').hidden = !hourUnit(t.value); if (t.dataset.k === '인원') { if (!fits(c.인원글, num(c.인원))) c.인원글 = ''; } }
+  if (t.dataset.p) { if (t.dataset.p === 'sub') setSub(c, Number(t.value)); else setWho(c, t.value); reopen(c); saveSoon(c); draw(); var again = document.getElementById(t.id); if (again) { again.focus({ preventScroll: true }); $('#w-' + c.id).scrollIntoView({ block: 'start' }); } return; }
+  if (BUL[t.dataset.k]) {
+    if (e.inputType === 'insertLineBreak') { var p = t.selectionStart, b = t.value.slice(0, p - 1), l = b.slice(b.lastIndexOf('\n') + 1); if (/^-\s*$/.test(l)) t.setRangeText('', p - 1 - l.length, p, 'end'); else if (/^-\s/.test(l) && t.value.slice(p, p + 2) !== '- ') t.setRangeText('- ', p, p, 'end'); }
+    c[t.dataset.k] = unbul(t.value);
+  } else if (t.dataset.k) { if (t.dataset.k === '과정명' && (c.실적 || []).length === 1) c.실적[0].사업명 = t.value; c[t.dataset.k] = t.dataset.n ? nv() : t.dataset.k === '시간' ? hourText(t.value) : t.value; if (t.dataset.k === '시간') $('#hu').hidden = !hourUnit(t.value); if (t.dataset.k === '인원') { if (!fits(c.인원글, num(c.인원))) c.인원글 = ''; } }
   else if (t.dataset.c) { if (t.dataset.c === '글') { c.일정.글 = t.value; c.카드글 = ''; } else c.일정.v[Number(t.dataset.c)] = t.value; }
   else if (t.dataset.s) c.실적[Number(t.dataset.s)][t.dataset.sk] = nv();
   else return; touch(c);
 });
+document.addEventListener('focusout', function (e) { var t = e.target, c = by(A.open); if (c && t.dataset && BUL[t.dataset.k]) t.value = bul(c[t.dataset.k]); });   // 붙여 넣은 글에도 말머리
+document.addEventListener('focusin', function (e) { var t = e.target; if (t.dataset && BUL[t.dataset.k] && !t.value) t.value = '- '; });
 document.addEventListener('click', function (e) {
   var b = e.target.closest('[data-a]'); if (!b) return; var a = b.dataset.a, v = b.dataset.v, c = by(A.open);
   if (a === 'open') { A.open = A.open === v ? '' : v; draw(); var w = $('#w-' + v); if (w) { w.firstElementChild.focus({ preventScroll: true }); if (A.open) w.scrollIntoView({ block: 'start' }); } }
