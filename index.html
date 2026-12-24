@@ -23,7 +23,6 @@ h1{font-size:34px;line-height:1.25;font-weight:600;letter-spacing:-.02em;margin:
 .two{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}.u{position:relative}.u input{padding-right:48px;text-align:right}.u span{position:absolute;right:12px;top:10px;color:var(--ink2)}
 .sum{font-size:16px;margin:-8px 0 24px}.sum b{font-weight:600}
 .sp{display:grid;grid-template-columns:minmax(0,1fr) 72px 80px 100px;gap:8px;align-items:center;margin:6px 0;font-size:14px}.sp input{text-align:right;padding:7px 8px}.sp.h{font-size:12.5px;color:var(--ink2)}.sp.h span{text-align:right}
-details{margin:0 0 24px}summary{cursor:pointer;color:var(--ink2)}details[open] summary{margin-bottom:14px}
 .act{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}.btn{border:0;cursor:pointer;background:var(--ink);color:#fff;font-weight:600;padding:12px 20px;border-radius:7px}.btn:hover{background:#263C51}
 .pv{position:sticky;top:20px;align-self:start}.pv p{margin:0 0 10px;font-size:13px;color:var(--ink2)}
 .card{border:1px solid var(--hair);padding:20px 16px;font-size:11.5px;line-height:1.5}.ch{display:grid;grid-template-columns:1fr 156px 148px;gap:8px}.cn{color:var(--doc);font-weight:600;font-size:14.5px;line-height:1.35;white-space:pre-line;margin-top:3px}
@@ -104,6 +103,14 @@ function quartersOf(S, note) {
   q.forEach(function (t, k) { var l = out[out.length - 1]; if (l && l.t === t && t !== '-' && !/\d/.test(t)) l.b = k; else out.push({ a: k, b: k, t: t }); });
   return out;
 }
+/** 카드에 찍는 이름 = 과정명 그대로, 줄만 나눈다. 여러 과정이 함께 실리는 카드만 묶음 이름(카드명)을 쓴다 */
+function cardName(c, group) {
+  if (group && group.length > 1 && c.카드명) return String(c.카드명).trim();
+  var s = String(c.과정명 || '').replace(/\s+/g, ' ').trim(), i = s.indexOf(' - ');
+  if (i > 0) return s.slice(0, i) + '\n: ' + s.slice(i + 3);
+  var m = s.match(/^(.{2,}?)\s+([\[(].*)$/) || (s.length > 16 && s.match(/^(.{2,}?)([\[(].*)$/));
+  return m ? m[1] + '\n' + m[2] : s;
+}
 /** 과정 1건 → 나가는 값 전부. group = 같은 카드에 함께 싣는 과정들(대표 포함) */
 function derive(c, year, group) {
   var S = schedule(c), typed = num(c.차수), n = S.total || typed, per = num(c.인원);
@@ -113,7 +120,7 @@ function derive(c, year, group) {
   if (G) quarters = [0, 1, 2, 3].map(function (k) { var t = gs.reduce(function (a, x) { return a + (x.m === '월' ? x.cells.slice(k * 3, k * 3 + 3).reduce(function (b, y) { return b + y.n; }, 0) : x.m === '분기' ? x.cells[k].n : 0); }, 0); return { a: k, b: k, t: t ? t + '차수' : '-' }; });
   var 횟수글 = c.횟수글 && !(c.횟수글 === '-' && S.m !== '상시' && gn) && fits(c.횟수글, gn) ? c.횟수글 : S.m === '상시' && !c.횟수글 && c.차수글 ? (c.차수글 === '상시' ? '상시 운영' : c.차수글) : gn ? gn + '회' : c.차수글 || '-';
   var 인원글 = c.인원글 && fits(c.인원글, per) ? c.인원글 : per != null ? '차수당 ' + per + '명' : c.인원글 || '-';
-  return { 차수: n, 연인원: ppl, 횟수글: 횟수글, 인원글: 인원글, 분기: quarters, 달: spansOf(S), 표차수: n != null ? n : c.차수글 || '-', 표인원: per != null ? per : '-',
+  return { 카드명: cardName(c, G), 차수: n, 연인원: ppl, 횟수글: 횟수글, 인원글: 인원글, 분기: quarters, 달: spansOf(S), 표차수: n != null ? n : c.차수글 || '-', 표인원: per != null ? per : '-',
     앱: (c.실적 || []).map(function (L) { return appRow(c, L, S, n, ppl, year, (c.실적 || []).length); }) };
 }
 function ymOf(i, year) { var m = MONTHS[i]; return (m >= 3 ? year : year + 1) + '-' + (m < 10 ? '0' : '') + m; }
@@ -205,6 +212,29 @@ function main() {
 }
 var CAT = ['핵심가치역량', '핵심가치교육', '리더십역량', '직무역량', '심폐소생술역량', '직종특화역량', '교육지원'];
 function totals() { var L = vis().filter(function (c) { return !c.안함; }); return '예산 합계 <b>' + won(L.reduce(function (a, c) { return a + (Number(c.예산) || 0); }, 0)) + '천원</b>'; }
+// 구분 = 교육체계. [대분류, 화면·계획서 구분, 실적 앱 교육구분, 실적 앱 세부구분, 화면에 보일 이름]
+var SUBS = [['핵심가치역량', '핵심가치', '핵심가치역량', '핵심가치내재화', '핵심가치내재화'], ['핵심가치역량', '신입직원', '핵심가치역량', '신입직원교육'], ['핵심가치역량', '직원중심', '핵심가치역량', '직원중심교육'], ['핵심가치역량', '직장문화화합', '핵심가치역량', '직장문화·화합교육'],
+  ['리더십역량', '계층교육', '리더십역량', '계층교육'], ['리더십역량', '승진교육', '리더십역량', '승진교육'], ['리더십역량', 'AI교육', '리더십역량', 'AI교육'], ['리더십역량', '차세대리더교육', '리더십역량', '차세대리더교육'],
+  ['직무역량', '공통필수', '직무역량', '공통 필수'], ['직무역량', '일반직무', '직무역량', '일반 직무'], ['직무역량', '전문직무', '직무역량', '전문 직무'], ['직무역량', '심폐소생술', '심폐소생술역량', '공통 필수'],
+  ['직종특화역량', '의사직', '직무역량', '전문 직무'], ['직종특화역량', '간호직 [전문성 확립]', '직무역량', '전문 직무'], ['직종특화역량', '간호직 [역량 강화]', '직무역량', '전문 직무'], ['직종특화역량', '간호직 [인재 육성]', '직무역량', '전문 직무'], ['직종특화역량', '기술직', '직무역량', '전문 직무'], ['직종특화역량', '사무직', '핵심가치역량', '신입직원교육'],
+  ['교육지원', '건국크리에이티브센터 (KCC)', '교육지원', '건국크리에이티브센터'], ['교육지원', '사회공헌활성화', '교육지원', '사회공헌 활성화'], ['교육지원', 'EQI', '교육지원', 'EQI 활동']];
+function subOf(c) { for (var i = 0; i < SUBS.length; i++) if (SUBS[i][0] === c.cat && (SUBS[i][1] === c.sub || SUBS[i][4] === c.sub)) return i; return -1; }
+function pickSub(c) {
+  var at = subOf(c), h = at < 0 ? '<option value="-1" selected>골라 주세요</option>' : '', last = '';
+  SUBS.forEach(function (s, i) { if (s[0] !== last) { h += (last ? '</optgroup>' : '') + '<optgroup label="' + s[0] + '">'; last = s[0]; } h += '<option value="' + i + '"' + (i === at ? ' selected' : '') + '>' + esc(s[4] || s[1]) + '</option>'; });
+  return '<div class="f"><label for="f-sub">구분</label><select id="f-sub" data-p="sub">' + h + '</optgroup></select></div>';
+}
+function pickWho(c) {
+  var L = []; A.C.forEach(function (x) { if (x.부서 === c.부서) [x.담당].concat((x.실적 || []).map(function (l) { return l.담당; })).forEach(function (n) { if (n && L.indexOf(n) < 0) L.push(n); }); });
+  return '<div class="f"><label for="f-담당">담당자</label><select id="f-담당" data-p="담당">' + (c.담당 ? '' : '<option value="" selected>골라 주세요</option>') + L.sort().map(function (n) { return '<option' + (n === c.담당 ? ' selected' : '') + '>' + esc(n) + '</option>'; }).join('') + '</select></div>';
+}
+var ORG = {};                             // 구분을 원래대로 되돌리면 실적 앱 세부구분도 처음 값으로
+function setSub(c, i) {
+  var s = SUBS[i]; if (!s) return; if (!ORG[c.id]) ORG[c.id] = [subOf(c), c.sub, (c.실적 || []).map(function (l) { return [l.교육구분, l.세부구분]; })];
+  var o = ORG[c.id], back = o[0] === i; c.cat = s[0]; c.sub = back ? o[1] : s[1];
+  (c.실적 || []).forEach(function (l, k) { var v = back ? o[2][k] : [s[2], s[3]]; l.교육구분 = v[0]; l.세부구분 = v[1]; });
+}
+function setWho(c, n) { (c.실적 || []).forEach(function (l) { if (!l.담당 || l.담당 === c.담당 || c.실적.length === 1) l.담당 = n; }); c.담당 = n; }
 function row(c) {
   var o = out(c), S = schedule(c), ok = c.상태 === '확인', need = check(c, A.Y).filter(function (x) { return x.level === 'need'; });
   var ms = MONTHS.map(function (m, i) { var on, t = ''; if (S.m === '상시') on = 1; else if (S.m === '분기') { var q = S.cells[Math.floor(i / 3)]; on = q.n || q.text; if (i % 3 === 1 && q.n) t = q.n; } else { on = S.cells[i].n || S.cells[i].text; t = S.cells[i].n || ''; } return '<i class="' + (on ? 'on' : '') + '">' + t + '</i>'; }).join('');
@@ -222,25 +252,25 @@ function sched(c) {
 function editor(c) {
   var y = c.작년 || {}, team = c.부서 === '교육팀', p = c.방식, h = '<div class="ed"><div>';
   if (c.메모) h += '<p class="memo"><b>미리 채운 근거</b> ' + esc(c.메모) + '</p>';
+  h += fld(c, '과정명', '과정명', c.싣기 && !c.합침 && grp(c).length > 1 ? '계획서에는 ‘' + esc(String(c.카드명).trim()) + '’ 카드에 ' + grp(c).length + '개 과정이 함께 실려요.' : '') + (team ? '<div class="two">' + pickSub(c) + pickWho(c) + '</div>' : pickSub(c));
   h += '<div class="f"><div class="l">언제 하나요</div><div id="sc">' + sched(c) + '</div>' + (y.일정 ? '<p class="ly">작년 ' + esc(y.일정) + '</p>' : '') + '<div data-e="일정"></div></div>';
   h += '<div class="two">' + nfld(c, '인원', '한 번에 몇 명', '명', y.인원 != null && y.인원 !== '' ? '작년 ' + esc(y.인원) + (isNaN(y.인원) ? '' : '명') : '') + '<div class="f"><label for="f-시간">한 번에 몇 시간</label><input id="f-시간" data-k="시간" value="' + esc(c.시간) + '">' + (y.시간 && y.시간 !== '-' ? '<p class="ly">작년 ' + esc(y.시간) + '</p>' : '') + '</div></div>';
   h += '<div id="cnt" ' + (c.일정.m === '상시' ? '' : 'hidden') + '>' + nfld(c, '차수', '일 년에 몇 번 (정해져 있으면)', '회') + '</div><p class="sum" id="sum"></p>';
   h += '<div class="two"><div class="f"><div class="l">어떻게</div>' + seg(c, '방식', [['오프라인', '오프라인'], ['온라인', '온라인'], ['온/오프라인', '둘 다']], /온.*오프/.test(p) ? '온/오프라인' : p) + '</div>' + fld(c, '장소', '어디서') + '</div>';
   h += nfld(c, '예산', '예산', '천원', y.예산 != null && y.예산 !== '' ? '작년 ' + won(y.예산) + '천원' : '') ;
   if (c.싣기 && !c.합침) h += fld(c, '대상', '교육 대상', '', 2) + fld(c, '목표', '교육 목표', '한 줄로, ‘~할 수 있다’로 끝내 주세요.', 3) + fld(c, '내용', '교육 내용 및 기대 효과', '한 줄에 하나씩 3~4줄. 거칠게 적어도 계획서를 만들 때 다듬어요.', 7);
-  else if (c.합침) h += '<p class="memo">이 과정은 계획서에서 ‘' + esc(by(c.합침) ? by(c.합침).카드명 : '') + '’ 카드에 함께 실려요. 목표와 내용은 거기에 적어요.</p>';
+  else if (c.합침) h += '<p class="memo">이 과정은 계획서에서 ‘' + esc(by(c.합침) ? out(by(c.합침)).카드명 : '') + '’ 카드에 함께 실려요. 목표와 내용은 거기에 적어요.</p>';
   if (team && (c.실적 || []).length > 1) {
     h += '<div class="f"><div class="l">실적은 이렇게 나눠 관리해요</div><div class="sp h"><span></span><span>차수</span><span>연인원</span><span>예산(천원)</span></div>' + c.실적.map(function (L, i) { return '<div class="sp"><span>' + esc(L.사업명) + '</span>' + ['차수', '인원', '예산'].map(function (k) { return '<input data-s="' + i + '" data-sk="' + k + '" inputmode="decimal" aria-label="' + esc(L.사업명 + ' ' + k) + '" value="' + esc(L[k] === '' || L[k] == null ? '' : won(L[k])) + '">'; }).join('') + '</div>'; }).join('') + '<div data-e="실적"></div></div>';
   }
-  h += '<details' + (c.신규 && !c.과정명 ? ' open' : '') + '><summary>과정명·담당 바꾸기</summary>' + fld(c, '과정명', '과정명 (일정표)') + (c.싣기 && !c.합침 ? fld(c, '카드명', '과정명 (계획서 카드)', '줄을 바꾸면 카드에서도 줄이 바뀌어요.', 2) : '') + '<div class="two">' + fld(c, 'sub', '구분') + (team ? fld(c, '담당', '담당자') : '') + '</div>' +
-    '<div class="f"><div class="l">교육요구도조사 결과를 반영했나요</div>' + seg(c, '요구도', [['1', '반영함'], ['', '아니요']], c.요구도 ? '1' : '') + '</div></details>';
+  h += '<div class="f"><div class="l">교육요구도조사 결과를 반영했나요</div>' + seg(c, '요구도', [['1', '반영함'], ['', '아니요']], c.요구도 ? '1' : '') + '</div>';
   h += '<div class="act"><button class="btn" data-a="ok">확인했어요</button><button class="lk" data-a="skip">' + (c.안함 ? '다시 넣기' : '올해는 안 해요') + '</button><span class="bad" role="alert" id="oe"></span></div></div>';
   return h + '<aside class="pv"><p>' + (c.합침 ? '함께 실리는 카드' : c.싣기 ? '계획서에 이렇게 실려요' : c.표싣기 ? '일정표에만 실리는 과정이에요' : '계획서에는 싣지 않고 실적만 관리해요') + '</p><div id="pv"></div></aside></div>';
 }
 function card(c) {
   var o = out(c), q = QNAMES.map(function (n, i) { var s = o.분기.filter(function (x) { return x.a <= i && i <= x.b; })[0]; return '<b>' + n + '</b><span>' + esc(s.t) + '</span>'; }).join('');
   var li = function (t) { return esc(t || '-').split('\n').map(function (x) { return x; }).join('\n'); };
-  return '<div class="card"><div class="ch"><div>' + esc(c.sub) + '<div class="cn">' + esc(c.카드명 || c.과정명) + '</div></div><div class="ct"><b>방식</b><span>' + esc(c.방식 || '-') + '</span><b>인원</b><span>' + esc(o.인원글) + '</span><b>횟수</b><span>' + esc(o.횟수글) + '</span><b>시간</b><span>' + esc(c.시간 || '-') + '</span><b>장소</b><span>' + esc(c.장소 || '-') + '</span></div><div class="ct"><div class="h">교육 일정</div>' + q + '</div></div><div class="cb"><b>대상</b><span>' + li(c.대상) + '</span><b>목표</b><span>' + li(c.목표) + '</span><b>내용</b><span>' + li(c.내용) + '</span></div></div>';
+  return '<div class="card"><div class="ch"><div>' + esc(c.sub) + '<div class="cn">' + esc(o.카드명) + '</div></div><div class="ct"><b>방식</b><span>' + esc(c.방식 || '-') + '</span><b>인원</b><span>' + esc(o.인원글) + '</span><b>횟수</b><span>' + esc(o.횟수글) + '</span><b>시간</b><span>' + esc(c.시간 || '-') + '</span><b>장소</b><span>' + esc(c.장소 || '-') + '</span></div><div class="ct"><div class="h">교육 일정</div>' + q + '</div></div><div class="cb"><b>대상</b><span>' + li(c.대상) + '</span><b>목표</b><span>' + li(c.목표) + '</span><b>내용</b><span>' + li(c.내용) + '</span></div></div>';
 }
 function paint(c) {                       // 적는 동안 바뀌는 곳만 다시 그린다
   if (!c || !$('#pv')) return; var o = out(c), S = schedule(c), lead = c.합침 ? by(c.합침) : c;
@@ -253,7 +283,8 @@ function touch(c) { paint(c); var w = $('#w-' + c.id); if (w) { var b = w.firstE
 document.addEventListener('submit', function (e) { e.preventDefault(); A.err = ''; $('#le').textContent = '불러오는 중이에요'; open_($('#dp').value, $('#cd') ? $('#cd').value : '').then(function () { try { sessionStorage.setItem('plan.me', JSON.stringify([A.me, A.code])); } catch (x) {} draw(); }).catch(function (x) { A.me = null; $('#le').textContent = x.message; }); });
 document.addEventListener('input', function (e) {
   var t = e.target, c = by(A.open); if (!c) return; var nv = function () { var v = t.value.replace(/[,\s]/g, ''); return v === '' || isNaN(v) ? '' : Number(v); };
-  if (t.dataset.k) { c[t.dataset.k] = t.dataset.n ? nv() : t.value; if (t.dataset.k === '인원') { if (!fits(c.인원글, num(c.인원))) c.인원글 = ''; } }
+  if (t.dataset.p) { if (t.dataset.p === 'sub') setSub(c, Number(t.value)); else setWho(c, t.value); saveSoon(c); draw(); var again = document.getElementById(t.id); if (again) { again.focus({ preventScroll: true }); $('#w-' + c.id).scrollIntoView({ block: 'start' }); } return; }
+  if (t.dataset.k) { if (t.dataset.k === '과정명' && (c.실적 || []).length === 1) c.실적[0].사업명 = t.value; c[t.dataset.k] = t.dataset.n ? nv() : t.value; if (t.dataset.k === '인원') { if (!fits(c.인원글, num(c.인원))) c.인원글 = ''; } }
   else if (t.dataset.c) { if (t.dataset.c === '글') { c.일정.글 = t.value; c.카드글 = ''; } else c.일정.v[Number(t.dataset.c)] = t.value; }
   else if (t.dataset.s) c.실적[Number(t.dataset.s)][t.dataset.sk] = nv();
   else return; touch(c);
@@ -270,10 +301,11 @@ document.addEventListener('click', function (e) {
   if (a === 'ok') { var P = check(c, A.Y).filter(function (x) { return x.level === 'need'; }); if (P.length) { $('#oe').textContent = P[0].t; return; } c.상태 = '확인'; c.안함 = false; saveSoon(c); var L = vis(), i = L.indexOf(c), nx = L.slice(i + 1).concat(L.slice(0, i)).filter(function (x) { return x.상태 !== '확인' && !x.안함; })[0]; A.open = nx ? nx.id : ''; draw(); if (nx) { $('#w-' + nx.id).scrollIntoView({ block: 'start' }); $('#w-' + nx.id).firstElementChild.focus({ preventScroll: true }); } else scrollTo(0, 0); }
   if (a === 'skip') { c.안함 = !c.안함; c.상태 = ''; saveSoon(c); if (c.안함) A.open = ''; draw(); }
   if (a === 'new') {
+    if (A.adding) return; if (PLAN.mode !== 'local') { A.adding = 1; A.open = ''; draw(); state('새 과정을 만드는 중이에요'); }
     var dept = A.admin ? A.tab || '교육팀' : A.me, s = (A.tab && vis()[0]) || A.C[0] || { cat: '직무역량', sub: '' }, n = { id: '', cat: s.cat, sub: s.sub, 과정명: '', 요구도: false, 카드명: '', 머리띠: '', 카드: null, 합침: '', 싣기: true, 표싣기: true, 부서: dept, 담당: !A.admin && A.tab !== '담당 없음' ? A.tab : '', 방식: '오프라인', 장소: '', 장소표: '원내', 인원: '', 인원글: '', 횟수글: '', 차수: '', 차수글: '', 시간: '', 연인원: '', 일정: { m: '월', v: Array(12).fill(''), 글: '' }, 대상: '', 목표: '', 내용: '', 예산: '', 실적: [], 작년: {}, 메모: '', 상태: '', 신규: true };
     if (dept === '교육팀') { var r = (A.C.filter(function (x) { return x.sub === s.sub && x.실적.length; })[0] || { 실적: [{}] }).실적[0]; n.실적 = [{ prev: '', 사업명: '', 담당: '', 교육구분: r.교육구분 || s.cat, 세부구분: r.세부구분 || s.sub, 단위: '차수', 차수: '', 인원: '', 예산: '', 작년: {}, 올해실적: [0, 0, 0] }]; }
     var add = function (id, rev) { n.id = id; if (rev) n.rev = rev; A.C.push(n); if (A.all) A.all.push(n); A.open = id; draw(); $('#w-' + id).scrollIntoView({ block: 'start' }); $('#f-과정명').focus(); };
-    if (PLAN.mode === 'local') add('C' + ('00' + (A.all.reduce(function (m, x) { return Math.max(m, Number(x.id.slice(1))); }, 0) + 1)).slice(-3)); else post({ act: 'save', c: Object.assign({}, n) }).then(function (r) { if (!r.ok) throw new Error(r.error); add(r.id, r.rev); }).catch(function (x) { state(x.message, 1); });
+    if (PLAN.mode === 'local') add('C' + ('00' + (A.all.reduce(function (m, x) { return Math.max(m, Number(x.id.slice(1))); }, 0) + 1)).slice(-3)); else post({ act: 'save', c: Object.assign({}, n) }).then(function (r) { A.adding = 0; if (!r.ok) throw new Error(r.error); add(r.id, r.rev); state('새 과정을 만들었어요'); }).catch(function (x) { A.adding = 0; state(x.message, 1); });
   }
   if (a === 'down') { var J = { 연도: A.Y, 과정: PLAN.mode === 'local' ? A.all : A.C }, u = URL.createObjectURL(new Blob([JSON.stringify(J, null, 1)], { type: 'application/json' })), l = document.createElement('a'); l.href = u; l.download = '2027_연간교육계획_자료.json'; l.click(); setTimeout(function () { URL.revokeObjectURL(u); }, 5000); }
 });
